@@ -1,0 +1,55 @@
+name: OOCastSend
+options:
+  bundleIdPrefix: com.oo
+  deploymentTarget:
+    iOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0.7"
+    CURRENT_PROJECT_VERSION: "107"
+    SWIFT_VERSION: "5.0"
+targets:
+  OOCastSend:
+    type: application
+    platform: iOS
+    sources:
+      - path: OOCastSend
+    info:
+      path: OOCastSend/Info.plist
+      properties:
+        CFBundleDisplayName: 小O投屏
+        CFBundleShortVersionString: "1.0.7"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSLocalNetworkUsageDescription: 需要访问局域网来发现电脑并传输投屏画面
+        NSBonjourServices:
+          - _oo._tcp
+        UIRequiresFullScreen: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.oo.casts.send
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleDarkContent
+    dependencies:
+      - target: BroadcastExtension
+        embed: true
+  BroadcastExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BroadcastExtension
+    info:
+      path: BroadcastExtension/Info.plist
+      properties:
+        CFBundleDisplayName: 小O投屏录屏
+        NSLocalNetworkUsageDescription: 需要访问局域网来发现电脑并传输投屏画面
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.oo.casts.send.broadcast
