@@ -14,11 +14,9 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate project
-        working-directory: ios
         run: xcodegen generate
 
       - name: Build unsigned
-        working-directory: ios
         run: |
           xcodebuild -project OOCastSend.xcodeproj \
             -scheme OOCastSend \
@@ -31,7 +29,6 @@ jobs:
             build
 
       - name: Pack ipa
-        working-directory: ios
         run: |
           rm -rf Payload oocasts-ios.ipa
           mkdir -p Payload
@@ -43,4 +40,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: oocasts-ios-ipa
-          path: ios/oocasts-ios.ipa
+          path: oocasts-ios.ipa
