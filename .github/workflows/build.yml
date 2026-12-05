@@ -1,0 +1,46 @@
+name: build-ios-ipa
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成工程
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: 编译（未签名）
+        working-directory: ios
+        run: |
+          xcodebuild -project OOCastSend.xcodeproj \
+            -scheme OOCastSend \
+            -sdk iphoneos \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build" \
+            build
+
+      - name: 打包 ipa
+        working-directory: ios
+        run: |
+          rm -rf Payload oocasts-ios.ipa
+          mkdir -p Payload
+          cp -R build/OOCastSend.app Payload/
+          zip -qry oocasts-ios.ipa Payload
+          ls -lh oocasts-ios.ipa
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: oocasts-ios-ipa
+          path: ios/oocasts-ios.ipa
